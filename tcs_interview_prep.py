@@ -984,6 +984,411 @@ print(f"List 2: {b}")
 print(f"Common: {common_elements(a, b)}")
 
 # %% [markdown]
+# ### 🔥 Q21: First Non-Repeating Character in a String
+#
+# **What does this mean?** Given a string, find the FIRST character that appears only ONCE.
+# "aabccbd" → 'd' (because 'a','b','c' all repeat, but 'd' doesn't — and it's the first such character).
+#
+# **Two approaches:**
+# - **Counter + loop:** Count all characters first, then loop through the string to find
+#   the first one with count == 1. O(n) time.
+# - **string.count():** For each character, check if `s.count(ch) == 1`. Simpler but O(n²).
+
+# %%
+from collections import Counter
+
+# Method 1: Counter (O(n) - preferred!)
+def first_non_repeating(s):
+    count = Counter(s)
+    for ch in s:
+        if count[ch] == 1:
+            return ch
+    return None
+
+# Method 2: Using string.count() (O(n²) - simpler but slower)
+def first_non_repeating_v2(s):
+    for ch in s:
+        if s.count(ch) == 1:
+            return ch
+    return None
+
+test_cases = ["aabccbd", "aabbcc", "abcdef", "aabb"]
+for t in test_cases:
+    print(f"  '{t}' → First non-repeating: {first_non_repeating(t)}")
+
+# %% [markdown]
+# ### 🔥 Q22: String Compression (Run-Length Encoding)
+#
+# **What is RLE?** Compress a string by replacing consecutive repeated characters
+# with the character followed by its count: "aaabbbccc" → "a3b3c3".
+# If the compressed string is NOT shorter, return the original (no point compressing!).
+#
+# **Real-world use:** RLE is used in image compression (BMP, TIFF) and data transmission.
+# **Interview tip:** Walk through the logic step by step — track `current_char` and `count`.
+
+# %%
+def compress_string(s):
+    if not s:
+        return s
+    compressed = []
+    count = 1
+    for i in range(1, len(s)):
+        if s[i] == s[i - 1]:
+            count += 1
+        else:
+            compressed.append(s[i - 1] + str(count))
+            count = 1
+    compressed.append(s[-1] + str(count))  # Don't forget the last group!
+    result = "".join(compressed)
+    return result if len(result) < len(s) else s  # Return shorter one
+
+test_cases = ["aaabbbccc", "abcdef", "aabbaabb", "aaaaaaa"]
+for t in test_cases:
+    print(f"  '{t}' → Compressed: '{compress_string(t)}'")
+
+# %% [markdown]
+# ### 🔥 Q23: Check if Two Strings are Rotations of Each Other
+#
+# **What is a rotation?** "abcde" rotated by 2 gives "cdeab" (moved first 2 chars to end).
+#
+# **The brilliant trick:** If s2 is a rotation of s1, then s2 will ALWAYS be a substring
+# of s1+s1! Example: s1="abcde", s1+s1="abcdeabcde" — now "cdeab" is clearly inside it!
+# This gives us an O(n) solution instead of checking every rotation manually.
+
+# %%
+def are_rotations(s1, s2):
+    if len(s1) != len(s2):
+        return False
+    return s2 in (s1 + s1)
+
+pairs = [("abcde", "cdeab"), ("abc", "bca"), ("abc", "acb"), ("hello", "llohe")]
+for s1, s2 in pairs:
+    print(f"  '{s1}' & '{s2}' → Rotation? {are_rotations(s1, s2)}")
+
+# %% [markdown]
+# ### 🔥 Q24: Longest Common Prefix
+#
+# **Problem:** Given a list of strings, find the longest prefix shared by ALL strings.
+# ["flower", "flow", "flight"] → "fl"
+#
+# **Smart trick:** Sort the list! After sorting, the MOST different strings will be at
+# the first and last positions. So you only need to compare those two!
+# Why? Sorting is lexicographic — "flight" comes before "flower" which comes before "flow".
+# The first and last strings in sorted order share the LEAST in common.
+
+# %%
+# Method 1: Sort trick (compare first and last only)
+def longest_common_prefix(strs):
+    if not strs:
+        return ""
+    strs.sort()
+    first, last = strs[0], strs[-1]
+    prefix = ""
+    for i in range(min(len(first), len(last))):
+        if first[i] == last[i]:
+            prefix += first[i]
+        else:
+            break
+    return prefix
+
+# Method 2: Character by character using zip
+def longest_common_prefix_v2(strs):
+    if not strs:
+        return ""
+    prefix = ""
+    for chars in zip(*strs):  # zip("flower","flow","flight") gives ('f','f','f'), ('l','l','l'), ...
+        if len(set(chars)) == 1:  # All same character?
+            prefix += chars[0]
+        else:
+            break
+    return prefix
+
+test1 = ["flower", "flow", "flight"]
+test2 = ["dog", "cat", "bird"]
+test3 = ["interview", "internal", "internet", "integrate"]
+print(f"  {test1} → Prefix: '{longest_common_prefix(test1)}'")
+print(f"  {test2} → Prefix: '{longest_common_prefix(test2)}'")
+print(f"  {test3} → Prefix: '{longest_common_prefix(test3)}'")
+
+# %% [markdown]
+# ### 🔥 Q25: Remove All Occurrences of a Character
+#
+# **Task:** Remove a specific character from a string WITHOUT using `.replace()`.
+# Shows understanding of join, generators, and the translate method.
+#
+# **`str.maketrans('', '', chars_to_remove')`** is the fastest built-in way —
+# it creates a translation table that maps each character to None (deletion).
+
+# %%
+# Method 1: join + generator (clean and Pythonic)
+def remove_char(s, ch):
+    return ''.join(c for c in s if c != ch)
+
+# Method 2: translate (fastest built-in)
+def remove_char_v2(s, ch):
+    return s.translate(str.maketrans('', '', ch))
+
+# Method 3: Manual loop
+def remove_char_v3(s, ch):
+    result = ""
+    for c in s:
+        if c != ch:
+            result += c
+    return result
+
+test = "hello world"
+char = 'l'
+print(f"  Original:   '{test}'")
+print(f"  Remove '{char}' (join):      '{remove_char(test, char)}'")
+print(f"  Remove '{char}' (translate): '{remove_char_v2(test, char)}'")
+print(f"  Remove '{char}' (loop):      '{remove_char_v3(test, char)}'")
+
+# %% [markdown]
+# ### 🔥 Q26: String Validation (isdigit, isalpha, isalnum)
+#
+# **Why is this important?** Input validation is essential in production code.
+# Never trust user input! Python has built-in methods for quick checks:
+#
+# | Method | Returns True if... | Example |
+# |--------|-------------------|---------|
+# | `isdigit()` | All characters are digits | "12345" ✅ |
+# | `isalpha()` | All characters are letters | "Hello" ✅ |
+# | `isalnum()` | All chars are letters OR digits | "Hello123" ✅ |
+# | `isspace()` | All characters are whitespace | "   " ✅ |
+# | `isupper()` | All letters are uppercase | "HELLO" ✅ |
+# | `islower()` | All letters are lowercase | "hello" ✅ |
+
+# %%
+import re
+
+test_strings = ["12345", "Hello", "Hello123", "   ", "hello@world", ""]
+for s in test_strings:
+    print(f"  '{s}' → digit:{s.isdigit()}, alpha:{s.isalpha()}, alnum:{s.isalnum()}, space:{s.isspace()}")
+
+# Regex validation - practical examples
+email = "asim.zohairy@tcs.com"
+phone = "+91-9876543210"
+print(f"\n  Email '{email}' valid? {bool(re.match(r'^[\w.-]+@[\w.-]+\.\w+$', email))}")
+print(f"  Phone '{phone}' valid? {bool(re.match(r'^\+?\d{1,3}-?\d{10}$', phone))}")
+
+# %% [markdown]
+# ### 🔥 Q27: Reverse Words in a Sentence
+#
+# **Two common variations:**
+# 1. **Reverse word ORDER:** "Hello World Python" → "Python World Hello"
+# 2. **Reverse EACH word:** "Hello World Python" → "olleH dlroW nohtyP"
+#
+# **Trick for #1:** `split()` → `reverse()` (or `[::-1]`) → `join()`
+# **Trick for #2:** `split()` → reverse each word → `join()`
+
+# %%
+sentence = "Hello World Python"
+
+# Variation 1: Reverse word ORDER
+reversed_order = ' '.join(sentence.split()[::-1])
+print(f"  Original:       '{sentence}'")
+print(f"  Reverse order:  '{reversed_order}'")
+
+# Variation 2: Reverse EACH word
+reversed_words = ' '.join(word[::-1] for word in sentence.split())
+print(f"  Reverse each:   '{reversed_words}'")
+
+# Variation 3: Both!
+both = ' '.join(word[::-1] for word in sentence.split()[::-1])
+print(f"  Reverse both:   '{both}'")
+
+# %% [markdown]
+# ### 🔥 Q28: Caesar Cipher (Simple Encryption)
+#
+# **What is it?** One of the oldest encryption techniques. Shift each letter by N positions
+# in the alphabet. 'A' with shift 3 → 'D'. 'Z' with shift 1 → 'A' (wraps around!).
+#
+# **Key functions:**
+# - `ord('A')` → 65 (ASCII value)
+# - `chr(65)` → 'A' (character from ASCII)
+# - The modulo trick: `(position + shift) % 26` handles wrapping around the alphabet.
+#
+# **Real-world context:** Used in basic cryptography. ROT13 (shift=13) is a common variant.
+
+# %%
+def caesar_encrypt(text, shift):
+    result = ""
+    for ch in text:
+        if ch.isupper():
+            result += chr((ord(ch) - ord('A') + shift) % 26 + ord('A'))
+        elif ch.islower():
+            result += chr((ord(ch) - ord('a') + shift) % 26 + ord('a'))
+        else:
+            result += ch  # Keep spaces, numbers, punctuation unchanged
+    return result
+
+def caesar_decrypt(text, shift):
+    return caesar_encrypt(text, -shift)  # Decrypt = encrypt with negative shift!
+
+original = "Hello TCS Chennai!"
+shift = 3
+encrypted = caesar_encrypt(original, shift)
+decrypted = caesar_decrypt(encrypted, shift)
+
+print(f"  Original:  '{original}'")
+print(f"  Encrypted (shift {shift}): '{encrypted}'")
+print(f"  Decrypted: '{decrypted}'")
+
+# ROT13 (special case: shift=13, encrypting twice gives back original!)
+rot13 = caesar_encrypt("Hello", 13)
+print(f"\n  ROT13 'Hello': '{rot13}'")
+print(f"  ROT13 again:   '{caesar_encrypt(rot13, 13)}'")
+
+# %% [markdown]
+# ### 🔥 Q29: Find All Permutations of a String
+#
+# **What is a permutation?** All possible arrangements of characters.
+# "abc" has 3! = 6 permutations: abc, acb, bac, bca, cab, cba.
+#
+# **Two approaches:**
+# - **itertools.permutations:** One-line Pythonic solution.
+# - **Recursive:** Swap characters, recurse on remaining. Shows algorithmic thinking.
+
+# %%
+from itertools import permutations
+
+# Method 1: itertools (show this first!)
+def string_permutations(s):
+    return [''.join(p) for p in permutations(s)]
+
+# Method 2: Recursive (shows deeper understanding)
+def string_permutations_recursive(s):
+    if len(s) <= 1:
+        return [s]
+    result = []
+    for i, char in enumerate(s):
+        remaining = s[:i] + s[i+1:]
+        for perm in string_permutations_recursive(remaining):
+            result.append(char + perm)
+    return result
+
+test = "abc"
+print(f"  Permutations of '{test}':")
+print(f"  itertools:  {string_permutations(test)}")
+print(f"  recursive:  {string_permutations_recursive(test)}")
+print(f"  Total count: {len(string_permutations(test))} (3! = 6)")
+
+# %% [markdown]
+# ### 🔥 Q30: Group Anagrams Together
+#
+# **Problem:** Given a list of strings, group the anagrams together.
+# ["eat","tea","tan","ate","nat","bat"] → [["eat","tea","ate"], ["tan","nat"], ["bat"]]
+#
+# **Key insight:** Two strings are anagrams if their SORTED versions are identical.
+# sorted("eat") = sorted("tea") = sorted("ate") = ['a','e','t']
+# Use the sorted string as a dictionary KEY, and group words under the same key!
+
+# %%
+from collections import defaultdict
+
+def group_anagrams(strs):
+    groups = defaultdict(list)
+    for word in strs:
+        key = tuple(sorted(word))  # sorted("eat") == sorted("tea")
+        groups[key].append(word)
+    return list(groups.values())
+
+words = ["eat", "tea", "tan", "ate", "nat", "bat"]
+print(f"  Words: {words}")
+print(f"  Grouped anagrams:")
+for group in group_anagrams(words):
+    print(f"    {group}")
+
+# %% [markdown]
+# ### 🔥 Q31: Longest Palindromic Substring
+#
+# **Problem:** Find the longest substring that is a palindrome.
+# "babad" → "bab" (or "aba"). "cbbd" → "bb".
+#
+# **Expand-Around-Center approach:**
+# For each character (and each pair of characters), try to EXPAND outward
+# while the characters on both sides match. Track the longest palindrome found.
+# We check both ODD length (single center) and EVEN length (double center).
+# Time: O(n²), Space: O(1).
+
+# %%
+def longest_palindromic_substring(s):
+    def expand(left, right):
+        """Expand outward from center while palindrome condition holds"""
+        while left >= 0 and right < len(s) and s[left] == s[right]:
+            left -= 1
+            right += 1
+        return s[left + 1:right]
+
+    if len(s) < 2:
+        return s
+
+    longest = ""
+    for i in range(len(s)):
+        # Odd-length palindromes (single center: "aba")
+        odd = expand(i, i)
+        # Even-length palindromes (double center: "abba")
+        even = expand(i, i + 1)
+
+        # Keep the longer one
+        if len(odd) > len(longest):
+            longest = odd
+        if len(even) > len(longest):
+            longest = even
+
+    return longest
+
+test_cases = ["babad", "cbbd", "racecar", "a", "ac"]
+for t in test_cases:
+    print(f"  '{t}' → Longest palindrome: '{longest_palindromic_substring(t)}'")
+
+# %% [markdown]
+# ### 🔥 Q32: Convert String to Integer (Custom atoi)
+#
+# **Problem:** Implement your own `int()` function. This tests your ability to handle
+# edge cases — the REAL challenge isn't the conversion, it's all the special cases!
+#
+# **Edge cases to handle:**
+# 1. Leading whitespace → skip it
+# 2. Optional +/- sign → track it
+# 3. Non-digit characters → stop conversion
+# 4. Empty/no digits → return 0
+# 5. Overflow → clamp to INT_MAX or INT_MIN
+
+# %%
+def my_atoi(s):
+    s = s.strip()  # Remove leading/trailing whitespace
+    if not s:
+        return 0
+
+    sign = 1
+    i = 0
+
+    # Handle sign
+    if s[0] == '-':
+        sign = -1
+        i = 1
+    elif s[0] == '+':
+        i = 1
+
+    # Build number digit by digit
+    result = 0
+    while i < len(s) and s[i].isdigit():
+        result = result * 10 + int(s[i])
+        i += 1
+
+    result *= sign
+
+    # Clamp to 32-bit integer range
+    INT_MAX = 2**31 - 1   # 2147483647
+    INT_MIN = -(2**31)    # -2147483648
+    return max(INT_MIN, min(INT_MAX, result))
+
+test_cases = ["  -42", "4193 with words", "words 987", "+123", "   ", "2147483650"]
+for t in test_cases:
+    print(f"  my_atoi('{t}') → {my_atoi(t)}")
+
+# %% [markdown]
 # ---
 # ## 🏗️ SECTION 3: OOP CONCEPTS
 # ---
@@ -1541,6 +1946,664 @@ print(f"Set:    {unique_remainders}")
 print(f"Gen:    {list(gen)}")
 print(f"Filter: {even_squares}")
 print(f"Labels: {labels}")
+
+# %% [markdown]
+# ---
+# ## 📁 SECTION 4B: FILE HANDLING & REGEX
+# ---
+
+# %% [markdown]
+# ### 🔥 Q33: Read, Write, Append to Files
+#
+# **File modes you MUST know:**
+#
+# | Mode | Description | Creates file? | Overwrites? |
+# |------|-------------|---------------|-------------|
+# | `'r'` | Read only (default) | ❌ | - |
+# | `'w'` | Write (OVERWRITES!) | ✅ | ✅ Yes! |
+# | `'a'` | Append (adds to end) | ✅ | ❌ |
+# | `'r+'` | Read + Write | ❌ | Partial |
+# | `'rb'` | Read binary (images, PDFs) | ❌ | - |
+#
+# **Golden rule:** ALWAYS use `with open(...)` — it automatically closes the file,
+# even if an error occurs. Never use `f = open(...)` without `finally: f.close()`.
+
+# %%
+import os
+
+# Write to file
+with open("demo_file.txt", 'w') as f:
+    f.write("Line 1: Hello TCS!\n")
+    f.write("Line 2: Python Developer\n")
+    f.write("Line 3: 3 years experience\n")
+
+# Read entire file
+with open("demo_file.txt", 'r') as f:
+    content = f.read()
+    print("--- Read all ---")
+    print(content)
+
+# Read line by line (memory efficient for large files!)
+with open("demo_file.txt", 'r') as f:
+    print("--- Read line by line ---")
+    for line in f:
+        print(f"  {line.strip()}")
+
+# Append to file
+with open("demo_file.txt", 'a') as f:
+    f.write("Line 4: Added via append!\n")
+
+# Read again to see the appended line
+with open("demo_file.txt", 'r') as f:
+    print("\n--- After append ---")
+    print(f.read())
+
+# Cleanup
+os.remove("demo_file.txt")
+print("(demo file cleaned up)")
+
+# %% [markdown]
+# ### 🔥 Q34: Count Words, Lines, Characters in a File
+#
+# **Classic file processing question!** Tests your ability to read and process text.
+# Combine file handling with string methods like `.split()` and `len()`.
+
+# %%
+import os
+
+# Create a sample file
+sample_text = """Python is amazing.
+TCS interviews test Python skills.
+Practice coding every day.
+GenAI is the future of technology."""
+
+with open("sample.txt", 'w') as f:
+    f.write(sample_text)
+
+# Count words, lines, characters
+with open("sample.txt", 'r') as f:
+    content = f.read()
+    lines = content.split('\n')
+    words = content.split()
+    chars = len(content)
+    chars_no_space = len(content.replace(' ', '').replace('\n', ''))
+
+print(f"  Lines:                {len(lines)}")
+print(f"  Words:                {len(words)}")
+print(f"  Characters (total):   {chars}")
+print(f"  Characters (no space):{chars_no_space}")
+
+# Word frequency
+from collections import Counter
+word_freq = Counter(content.lower().split())
+print(f"\n  Word frequency (top 5): {word_freq.most_common(5)}")
+
+os.remove("sample.txt")
+
+# %% [markdown]
+# ### 🔥 Q35: Regex Basics (re module)
+#
+# **What is regex?** Regular Expressions — a powerful mini-language for pattern matching.
+# Think of it as "CTRL+F on steroids". Instead of searching for exact text, you search
+# for PATTERNS like "any email address" or "any phone number".
+#
+# **Key `re` functions:**
+#
+# | Function | What it does | Example |
+# |----------|-------------|---------|
+# | `re.match()` | Match pattern at START of string | `re.match(r'\d+', '123abc')` → '123' |
+# | `re.search()` | Find pattern ANYWHERE in string | `re.search(r'\d+', 'abc123')` → '123' |
+# | `re.findall()` | Find ALL occurrences | `re.findall(r'\d+', 'a1b2c3')` → ['1','2','3'] |
+# | `re.sub()` | Replace pattern | `re.sub(r'\d', 'X', 'a1b2')` → 'aXbX' |
+# | `re.split()` | Split by pattern | `re.split(r'[,;]', 'a,b;c')` → ['a','b','c'] |
+#
+# **Common patterns cheatsheet:**
+#
+# | Pattern | Matches | Example |
+# |---------|---------|---------|
+# | `\d` | Any digit (0-9) | "5" |
+# | `\w` | Any word char (a-z, 0-9, _) | "a" |
+# | `\s` | Any whitespace | " " |
+# | `.` | Any character (except newline) | "x" |
+# | `+` | One or more | `\d+` matches "123" |
+# | `*` | Zero or more | `\d*` matches "" or "123" |
+# | `?` | Zero or one | `\d?` matches "" or "5" |
+# | `{n}` | Exactly n times | `\d{3}` matches "123" |
+# | `[]` | Character set | `[aeiou]` matches vowels |
+# | `^` | Start of string | `^Hello` |
+# | `$` | End of string | `world$` |
+
+# %%
+import re
+
+text = "Contact us at support@tcs.com or hr@tcs.in. Call +91-9876543210 or 080-12345678."
+
+# re.findall - find ALL matches
+emails = re.findall(r'[\w.-]+@[\w.-]+', text)
+phones = re.findall(r'\+?\d{2,3}-?\d{8,10}', text)
+print(f"  Emails found: {emails}")
+print(f"  Phones found: {phones}")
+
+# re.search - find FIRST match
+match = re.search(r'\d{10}', text)
+if match:
+    print(f"  First 10-digit number: {match.group()} at position {match.start()}")
+
+# re.sub - replace pattern
+cleaned = re.sub(r'\d', '*', text)
+print(f"  Digits hidden: {cleaned}")
+
+# re.split - split by pattern
+parts = re.split(r'[.!?]+', "Hello! How are you? I'm fine.")
+print(f"  Split by punctuation: {parts}")
+
+# Validate patterns
+def validate(pattern, test_str, label):
+    result = "✅" if re.match(pattern, test_str) else "❌"
+    print(f"  {result} '{test_str}' is valid {label}")
+
+validate(r'^[\w.-]+@[\w.-]+\.\w{2,}$', 'asim@tcs.com', 'email')
+validate(r'^[\w.-]+@[\w.-]+\.\w{2,}$', 'not-an-email', 'email')
+validate(r'^\d{6}$', '600096', 'pincode')
+validate(r'^[A-Z]{2}\d{2}[A-Z]{2}\d{4}$', 'TN01AB1234', 'vehicle number')
+
+# %% [markdown]
+# ### 🔥 Q36: Extract Data Using Regex Groups
+#
+# **What are groups?** Parentheses `()` in regex CREATE GROUPS — they let you
+# extract SPECIFIC PARTS of a match, not just the whole match.
+# `re.search(r'(\d{2})-(\d{2})-(\d{4})', '17-07-2026')` gives you
+# group(1)='17', group(2)='07', group(3)='2026' separately!
+#
+# **Named groups** `(?P<name>pattern)` make code more readable:
+# `(?P<day>\d{2})` lets you access it as `match.group('day')`.
+
+# %%
+import re
+
+# Extract date components
+date_str = "Today is 17-07-2026 and tomorrow is 18-07-2026"
+dates = re.findall(r'(\d{2})-(\d{2})-(\d{4})', date_str)
+print("--- Date Extraction ---")
+for day, month, year in dates:
+    print(f"  Day: {day}, Month: {month}, Year: {year}")
+
+# Named groups
+log_line = "2026-07-17 10:30:45 ERROR: Database connection failed"
+pattern = r'(?P<date>\d{4}-\d{2}-\d{2}) (?P<time>\d{2}:\d{2}:\d{2}) (?P<level>\w+): (?P<message>.+)'
+match = re.search(pattern, log_line)
+if match:
+    print("\n--- Log Parsing ---")
+    print(f"  Date:    {match.group('date')}")
+    print(f"  Time:    {match.group('time')}")
+    print(f"  Level:   {match.group('level')}")
+    print(f"  Message: {match.group('message')}")
+
+# Extract all URLs from text
+text = "Visit https://www.tcs.com or http://careers.tcs.com/apply for more info"
+urls = re.findall(r'https?://[\w.-]+(?:/[\w.-]*)*', text)
+print(f"\n--- URL Extraction ---")
+for url in urls:
+    print(f"  {url}")
+
+# %% [markdown]
+# ---
+# ## 📦 SECTION 4C: COLLECTIONS MODULE
+# ---
+
+# %% [markdown]
+# ### 🔥 Q37: defaultdict, OrderedDict, namedtuple, deque
+#
+# **The `collections` module** provides specialized container types that are MORE
+# powerful than the basic dict/list/tuple. Knowing these shows you write
+# professional Python code — not just beginner code.
+#
+# | Type | What it does | When to use |
+# |------|-------------|-------------|
+# | `defaultdict` | Dict with auto-default values | Grouping, counting (no KeyError!) |
+# | `OrderedDict` | Dict that remembers order | When order matters + need `move_to_end()` |
+# | `namedtuple` | Tuple with named fields | Lightweight data classes |
+# | `deque` | Double-ended queue | O(1) append/pop from BOTH ends |
+
+# %%
+from collections import defaultdict, OrderedDict, namedtuple, deque
+
+# ── defaultdict ─────────────────────────────────────────
+# Problem: Normal dict raises KeyError for missing keys
+# defaultdict auto-creates a default value!
+print("--- defaultdict ---")
+word_groups = defaultdict(list)  # Missing keys auto-create empty lists
+words = ["apple", "banana", "avocado", "blueberry", "cherry", "apricot"]
+for word in words:
+    word_groups[word[0]].append(word)  # Group by first letter
+print(f"  Grouped by first letter: {dict(word_groups)}")
+
+# Count without checking if key exists
+counter = defaultdict(int)  # Missing keys default to 0
+for ch in "mississippi":
+    counter[ch] += 1  # No need for: if ch in counter: ...
+print(f"  Letter counts: {dict(counter)}")
+
+# ── namedtuple ──────────────────────────────────────────
+# Like a class but immutable and lightweight
+print("\n--- namedtuple ---")
+Employee = namedtuple('Employee', ['name', 'role', 'experience'])
+e1 = Employee("Asim", "Python Dev", 3)
+e2 = Employee("Priya", "GenAI Dev", 4)
+print(f"  {e1.name} is a {e1.role} with {e1.experience} years")
+print(f"  As dict: {e1._asdict()}")
+
+# ── deque ───────────────────────────────────────────────
+# List is slow for insert/remove at beginning: O(n)
+# deque is O(1) for both ends!
+print("\n--- deque ---")
+d = deque([1, 2, 3, 4, 5])
+d.appendleft(0)   # O(1) - list.insert(0, x) would be O(n)!
+d.append(6)       # O(1)
+d.rotate(2)       # Rotate right by 2
+print(f"  After appendleft(0), append(6), rotate(2): {list(d)}")
+print(f"  popleft: {d.popleft()}, pop: {d.pop()}")
+
+# ── OrderedDict ─────────────────────────────────────────
+print("\n--- OrderedDict ---")
+od = OrderedDict()
+od['banana'] = 2
+od['apple'] = 1
+od['cherry'] = 3
+od.move_to_end('banana')  # Move to end
+print(f"  After move_to_end('banana'): {list(od.keys())}")
+od.move_to_end('cherry', last=False)  # Move to beginning
+print(f"  After move_to_end('cherry', last=False): {list(od.keys())}")
+
+# %% [markdown]
+# ### 🔥 Q38: Counter Deep Dive
+#
+# **Counter** is the Swiss Army knife for counting things. It's a dict subclass
+# where elements are keys and their counts are values. It has powerful methods
+# that most people don't know about!
+
+# %%
+from collections import Counter
+
+# Basic counting
+sentence = "the quick brown fox jumps over the lazy dog the fox"
+word_count = Counter(sentence.split())
+print("--- Counter Basics ---")
+print(f"  Word counts: {dict(word_count)}")
+print(f"  Most common 3: {word_count.most_common(3)}")
+
+# Counter arithmetic (unique to Counter!)
+print("\n--- Counter Arithmetic ---")
+store1 = Counter(apples=5, oranges=3, bananas=2)
+store2 = Counter(apples=2, oranges=5, grapes=4)
+print(f"  Store 1: {dict(store1)}")
+print(f"  Store 2: {dict(store2)}")
+print(f"  Combined (+):     {dict(store1 + store2)}")
+print(f"  Difference (-):   {dict(store1 - store2)}")  # Drops zero/negative
+print(f"  Intersection (&): {dict(store1 & store2)}")  # Min of each
+print(f"  Union (|):        {dict(store1 | store2)}")  # Max of each
+
+# Practical: Find most common character
+text = "programming"
+char_count = Counter(text)
+print(f"\n  Most common char in '{text}': '{char_count.most_common(1)[0][0]}' ({char_count.most_common(1)[0][1]} times)")
+
+# %% [markdown]
+# ---
+# ## 🔍 SECTION 4D: SORTING & SEARCHING
+# ---
+
+# %% [markdown]
+# ### 🔥 Q39: Bubble Sort, Selection Sort, Insertion Sort
+#
+# **Why are these asked?** Even though Python has `sorted()`, interviewers want to
+# see that you understand HOW sorting works under the hood.
+#
+# | Algorithm | How it works | Time | Stable? |
+# |-----------|-------------|------|---------|
+# | **Bubble Sort** | Compare adjacent pairs, swap if wrong order, repeat | O(n²) | ✅ Yes |
+# | **Selection Sort** | Find minimum, put at front, repeat | O(n²) | ❌ No |
+# | **Insertion Sort** | Insert each element in correct position in sorted part | O(n²) | ✅ Yes |
+#
+# **Interview tip:** "In practice I'd use Python's `sorted()` (Timsort, O(n log n)),
+# but here's how these basic algorithms work..."
+
+# %%
+# ── BUBBLE SORT ─────────────────────────────────────────
+def bubble_sort(arr):
+    arr = arr.copy()
+    n = len(arr)
+    for i in range(n):
+        swapped = False
+        for j in range(0, n - i - 1):
+            if arr[j] > arr[j + 1]:
+                arr[j], arr[j + 1] = arr[j + 1], arr[j]
+                swapped = True
+        if not swapped:  # Optimization: stop if no swaps (already sorted!)
+            break
+    return arr
+
+# ── SELECTION SORT ──────────────────────────────────────
+def selection_sort(arr):
+    arr = arr.copy()
+    n = len(arr)
+    for i in range(n):
+        min_idx = i
+        for j in range(i + 1, n):
+            if arr[j] < arr[min_idx]:
+                min_idx = j
+        arr[i], arr[min_idx] = arr[min_idx], arr[i]
+    return arr
+
+# ── INSERTION SORT ──────────────────────────────────────
+def insertion_sort(arr):
+    arr = arr.copy()
+    for i in range(1, len(arr)):
+        key = arr[i]
+        j = i - 1
+        while j >= 0 and arr[j] > key:
+            arr[j + 1] = arr[j]
+            j -= 1
+        arr[j + 1] = key
+    return arr
+
+test = [64, 34, 25, 12, 22, 11, 90]
+print(f"  Original:       {test}")
+print(f"  Bubble Sort:    {bubble_sort(test)}")
+print(f"  Selection Sort: {selection_sort(test)}")
+print(f"  Insertion Sort: {insertion_sort(test)}")
+
+# %% [markdown]
+# ### 🔥 Q40: Binary Search
+#
+# **THE most important search algorithm!** Works ONLY on sorted data.
+# Instead of checking every element (O(n)), it divides the search space in HALF
+# each time → O(log n). For 1 million items: linear = 1M checks, binary = 20 checks!
+#
+# **How it works:**
+# 1. Compare target with MIDDLE element
+# 2. If target == middle → found!
+# 3. If target < middle → search LEFT half
+# 4. If target > middle → search RIGHT half
+# 5. Repeat until found or search space is empty
+
+# %%
+# Iterative (preferred in interviews)
+def binary_search(arr, target):
+    left, right = 0, len(arr) - 1
+    while left <= right:
+        mid = (left + right) // 2
+        if arr[mid] == target:
+            return mid
+        elif arr[mid] < target:
+            left = mid + 1    # Target is in right half
+        else:
+            right = mid - 1   # Target is in left half
+    return -1  # Not found
+
+# Recursive
+def binary_search_recursive(arr, target, left=0, right=None):
+    if right is None:
+        right = len(arr) - 1
+    if left > right:
+        return -1
+    mid = (left + right) // 2
+    if arr[mid] == target:
+        return mid
+    elif arr[mid] < target:
+        return binary_search_recursive(arr, target, mid + 1, right)
+    else:
+        return binary_search_recursive(arr, target, left, mid - 1)
+
+sorted_list = [2, 5, 8, 12, 16, 23, 38, 56, 72, 91]
+targets = [23, 72, 100]
+print(f"  List: {sorted_list}")
+for t in targets:
+    idx = binary_search(sorted_list, t)
+    if idx != -1:
+        print(f"  Found {t} at index {idx}")
+    else:
+        print(f"  {t} not found")
+
+# %% [markdown]
+# ### 🔥 Q41: Sort Custom Objects / Multiple Keys
+#
+# **Real-world sorting:** You rarely sort just numbers. You sort employees by salary,
+# students by grade then name, orders by date. Python's `sorted()` with `key` parameter
+# handles all of this elegantly.
+#
+# **`key=lambda x: (x['grade'], x['name'])`** sorts by grade first, then by name
+# within the same grade. This is called **multi-key sorting**.
+
+# %%
+from operator import itemgetter
+
+students = [
+    {"name": "Asim",  "grade": "A", "score": 92},
+    {"name": "Priya", "grade": "B", "score": 85},
+    {"name": "Rahul", "grade": "A", "score": 88},
+    {"name": "Sneha", "grade": "B", "score": 90},
+    {"name": "Amit",  "grade": "A", "score": 95},
+]
+
+# Sort by single key
+by_score = sorted(students, key=lambda x: x['score'], reverse=True)
+print("--- By Score (descending) ---")
+for s in by_score:
+    print(f"  {s['name']}: {s['score']} ({s['grade']})")
+
+# Sort by multiple keys: grade first, then score within grade
+by_grade_score = sorted(students, key=lambda x: (x['grade'], -x['score']))
+print("\n--- By Grade, then Score (desc) ---")
+for s in by_grade_score:
+    print(f"  {s['name']}: Grade {s['grade']}, Score {s['score']}")
+
+# Using itemgetter (faster for simple keys)
+by_name = sorted(students, key=itemgetter('name'))
+print(f"\n--- By Name ---")
+for s in by_name:
+    print(f"  {s['name']}")
+
+# Sort tuples by second element
+pairs = [(3, 'c'), (1, 'a'), (2, 'b'), (1, 'c'), (2, 'a')]
+sorted_pairs = sorted(pairs, key=lambda x: (x[0], x[1]))
+print(f"\n  Sorted tuples: {sorted_pairs}")
+
+# %% [markdown]
+# ---
+# ## 🐍 SECTION 4E: IMPORTANT PYTHON CONCEPTS
+# ---
+
+# %% [markdown]
+# ### 📌 Q42: Closures
+#
+# **What is a closure?** A function that REMEMBERS variables from its enclosing scope
+# even after the outer function has finished executing. It "closes over" those variables.
+#
+# **Why does this matter?**
+# - Closures are the FOUNDATION of decorators (which you already learned!)
+# - They enable data hiding (encapsulation without classes)
+# - They create function factories (generate specialized functions on the fly)
+#
+# **How to identify a closure:** A function is a closure when it:
+# 1. Is defined inside another function
+# 2. References variables from the outer function
+# 3. Is returned or passed around for later use
+
+# %%
+# Closure as a function factory
+def multiplier(factor):
+    """Returns a function that multiplies by 'factor'"""
+    def multiply(x):
+        return x * factor  # 'factor' is remembered even after multiplier() returns!
+    return multiply
+
+double = multiplier(2)   # factor=2 is "closed over"
+triple = multiplier(3)   # factor=3 is "closed over"
+print(f"  double(5) = {double(5)}")   # 10
+print(f"  triple(5) = {triple(5)}")   # 15
+print(f"  double is a closure? {bool(double.__closure__)}")
+
+# Practical: Counter using closure (data hiding without class!)
+def make_counter(start=0):
+    count = [start]  # Use list to allow mutation in closure
+    def increment():
+        count[0] += 1
+        return count[0]
+    def get_count():
+        return count[0]
+    return increment, get_count
+
+inc, get = make_counter()
+inc(); inc(); inc()
+print(f"  Counter value: {get()}")  # 3
+
+# %% [markdown]
+# ### 📌 Q43: itertools Essentials
+#
+# **`itertools`** provides memory-efficient tools for working with iterators.
+# These are the most commonly asked ones:
+#
+# | Function | What it does | Example |
+# |----------|-------------|---------|
+# | `chain()` | Combine multiple iterables | chain([1,2], [3,4]) → 1,2,3,4 |
+# | `product()` | Cartesian product (all combinations) | product('AB','12') → A1,A2,B1,B2 |
+# | `combinations()` | All r-length combos (no repeat) | combinations('ABC',2) → AB,AC,BC |
+# | `permutations()` | All r-length arrangements | permutations('AB') → AB,BA |
+# | `groupby()` | Group consecutive elements | Group sorted data |
+
+# %%
+from itertools import chain, product, combinations, permutations, groupby
+
+# chain - combine iterables
+print("--- chain ---")
+combined = list(chain([1, 2], [3, 4], [5, 6]))
+print(f"  chain([1,2], [3,4], [5,6]) = {combined}")
+
+# product - cartesian product (like nested loops)
+print("\n--- product ---")
+sizes = ['S', 'M', 'L']
+colors = ['Red', 'Blue']
+combos = list(product(sizes, colors))
+print(f"  Sizes × Colors = {combos}")
+
+# combinations - choose r items (order doesn't matter)
+print("\n--- combinations ---")
+team = list(combinations(['Asim', 'Priya', 'Rahul', 'Sneha'], 2))
+print(f"  Teams of 2: {team}")
+
+# permutations - all arrangements (order matters)
+print("\n--- permutations ---")
+arrangements = list(permutations('ABC', 2))
+print(f"  Permutations of ABC (length 2): {arrangements}")
+
+# groupby - group consecutive elements (MUST be sorted first!)
+print("\n--- groupby ---")
+data = sorted(['apple', 'avocado', 'banana', 'blueberry', 'cherry'])
+for key, group in groupby(data, key=lambda x: x[0]):
+    print(f"  '{key}': {list(group)}")
+
+# %% [markdown]
+# ### 📌 Q44: enumerate, zip, any, all
+#
+# **Built-in functions every Python dev MUST know.** Using these instead of manual
+# loops makes your code more Pythonic — interviewers notice this!
+#
+# - **`enumerate()`**: Loop with index + value (no more `range(len(list))`)
+# - **`zip()`**: Pair up items from multiple lists
+# - **`any()`**: True if ANY element is True (short-circuits!)
+# - **`all()`**: True if ALL elements are True (short-circuits!)
+
+# %%
+# enumerate - get index AND value
+print("--- enumerate ---")
+fruits = ["apple", "banana", "cherry"]
+for i, fruit in enumerate(fruits, start=1):  # start=1 for 1-indexed
+    print(f"  {i}. {fruit}")
+
+# zip - pair up items
+print("\n--- zip ---")
+names = ["Asim", "Priya", "Rahul"]
+scores = [92, 88, 95]
+roles = ["Dev", "QA", "Lead"]
+for name, score, role in zip(names, scores, roles):
+    print(f"  {name} ({role}): {score}")
+
+# Create dict from two lists using zip
+name_score_dict = dict(zip(names, scores))
+print(f"  Dict from zip: {name_score_dict}")
+
+# any and all
+print("\n--- any / all ---")
+numbers = [2, 4, 6, 8, 10]
+print(f"  numbers = {numbers}")
+print(f"  any(n > 5 for n in numbers): {any(n > 5 for n in numbers)}")   # True
+print(f"  all(n > 5 for n in numbers): {all(n > 5 for n in numbers)}")   # False
+print(f"  all(n % 2 == 0 for n in numbers): {all(n % 2 == 0 for n in numbers)}")  # True (all even)
+
+# Practical: Check if any element is None
+data = [1, "hello", None, 3.14]
+has_none = any(x is None for x in data)
+print(f"\n  data = {data}")
+print(f"  Has None? {has_none}")
+
+# %% [markdown]
+# ### 📌 Q45: Walrus Operator (:=) & F-string Tricks
+#
+# **Walrus operator `:=`** (Python 3.8+) assigns a value AND returns it in one expression.
+# Named "walrus" because `:=` looks like a walrus's eyes and tusks!
+#
+# **When to use it?** When you need to COMPUTE something and immediately USE it —
+# especially in while loops and list comprehensions.
+#
+# **F-string formatting** goes beyond basic `{variable}` — you can do alignment,
+# padding, number formatting, and even expressions inside `{}`.
+
+# %%
+# ── WALRUS OPERATOR (:=) ───────────────────────────────
+print("--- Walrus Operator ---")
+
+# Without walrus: compute then check
+data = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+result = [y for x in data if (y := x ** 2) > 20]
+print(f"  Squares > 20: {result}")  # [25, 36, 49, 64, 81, 100]
+
+# Walrus in while loop (read and check in one line)
+import io
+text = "Line 1\nLine 2\nLine 3\n"
+reader = io.StringIO(text)
+print("  Reading lines with walrus:")
+while (line := reader.readline()):
+    print(f"    Got: {line.strip()}")
+
+# ── F-STRING TRICKS ─────────────────────────────────────
+print("\n--- F-string Formatting ---")
+
+name = "Asim"
+salary = 850000
+
+# Alignment and padding
+print(f"  {'Name':<15} {'Score':>10}")  # Left and right align
+print(f"  {'─'*15} {'─'*10}")
+print(f"  {'Asim':<15} {92:>10}")
+print(f"  {'Priya':<15} {88:>10}")
+
+# Number formatting
+print(f"\n  Salary: ₹{salary:,}")           # Comma separator: 8,50,000
+print(f"  Percentage: {0.8567:.2%}")        # As percentage: 85.67%
+print(f"  Scientific: {1234567:.2e}")        # Scientific: 1.23e+06
+print(f"  Binary: {42:b}")                  # Binary: 101010
+print(f"  Hex: {255:x}")                    # Hex: ff
+print(f"  Octal: {8:o}")                    # Octal: 10
+print(f"  Padded: {42:05d}")                # Zero-padded: 00042
+
+# Expression inside f-string
+print(f"\n  2 + 3 = {2 + 3}")
+print(f"  'hello'.upper() = {'hello'.upper()}")
+
+# Debug format (Python 3.8+) - prints variable name = value
+x = 42
+print(f"  {x = }")  # Prints: x = 42
 
 # %% [markdown]
 # ---
